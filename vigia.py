@@ -110,6 +110,12 @@ def telegram(token, metodo, **campos):
         sys.exit(f"Falha no Telegram ({metodo}): {type(erro).__name__}")
 
 
+def extrair_token(bruto):
+    """Aceita o secret mesmo que venha com o texto do BotFather junto."""
+    achado = re.search(r"\d{6,}:[A-Za-z0-9_-]{30,}", bruto)
+    return achado.group(0) if achado else bruto.strip()
+
+
 def informar_chat_id(token):
     """Responde a quem mandou mensagem ao bot com o próprio chat ID, sem registrar no log."""
     ids = set()
@@ -142,7 +148,7 @@ def mensagens_novas(canal, ultimo):
 
 def main():
     config = json.loads(Path("buscas.json").read_text(encoding="utf-8"))
-    token = os.environ.get("TELEGRAM_TOKEN", "").strip()
+    token = extrair_token(os.environ.get("TELEGRAM_TOKEN", ""))
     chat_id = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
     modo = os.environ.get("MODO", "vigiar")
 

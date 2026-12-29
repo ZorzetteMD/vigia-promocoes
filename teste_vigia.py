@@ -1,6 +1,6 @@
 import unittest
 
-from vigia import combina, extrair_mensagens
+from vigia import combina, extrair_mensagens, extrair_token
 
 B9 = {"termos": ["midea", "ecomaster"], "btu": 9000, "teto": 1650, "excluir": ["quente"]}
 
@@ -29,6 +29,10 @@ class Filtro(unittest.TestCase):
         msg = extrair_mensagens(pagina)[0]
         self.assertEqual((msg["id"], msg["link"]), (10, "https://meli.la/x"))
         self.assertEqual(combina(msg["texto"], B9), 1599)
+
+    def test_token_com_texto_junto(self):
+        falso = "123456789:" + "A" * 35
+        self.assertEqual(extrair_token(f"HTTP API:\n{falso}\n"), falso)
 
 
 if __name__ == "__main__":
