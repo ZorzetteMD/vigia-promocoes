@@ -1,0 +1,36 @@
+name: Vigia de promoções
+
+on:
+  schedule:
+    - cron: "7,17,27,37,47,57 * * * *"
+  workflow_dispatch:
+    inputs:
+      modo:
+        description: "O que rodar"
+        type: choice
+        options: [vigiar, chat-id, teste]
+        default: vigiar
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vigia
+
+jobs:
+  vigiar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: estado
+          key: estado-${{ github.run_id }}
+          restore-keys: estado-
+      - run: python3 -m unittest teste_vigia
+      - run: python3 vigia.py
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          MODO: ${{ inputs.modo || 'vigiar' }}
