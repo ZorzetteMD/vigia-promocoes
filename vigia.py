@@ -116,6 +116,25 @@ def extrair_token(bruto):
     return achado.group(0) if achado else bruto.strip()
 
 
+def whatsapp(texto):
+    """Cópia do aviso no WhatsApp pelo CallMeBot; só roda se os dois secrets existirem."""
+    fone = os.environ.get("WHATSAPP_PHONE", "").strip()
+    chave = os.environ.get("CALLMEBOT_APIKEY", "").strip()
+    if not (fone and chave):
+        return
+    consulta = urllib.parse.urlencode({"phone": fone, "text": texto, "apikey": chave})
+    try:  # o registro é público: nunca imprimir URL, resposta, telefone ou chave
+        baixar(f"https://api.callmebot.com/whatsapp.php?{consulta}")
+        print("WhatsApp: pedido aceito pelo CallMeBot.")
+    except Exception as erro:
+        print(f"WhatsApp falhou: {type(erro).__name__} {getattr(erro, 'code', '')}")
+
+
+def avisar(token, chat_id, texto):
+    telegram(token, "sendMessage", chat_id=chat_id, text=texto)
+    whatsapp(texto)
+
+
 def informar_chat_id(token):
     """Responde a quem mandou mensagem ao bot com o próprio chat ID, sem registrar no log."""
     ids = set()
@@ -159,7 +178,7 @@ def main():
     if modo == "teste":
         if not (token and chat_id):
             sys.exit("Faltam os secrets TELEGRAM_TOKEN e/ou TELEGRAM_CHAT_ID.")
-        telegram(token, "sendMessage", chat_id=chat_id, text="✅ Teste: o vigia de promoções está ligado.")
+        avisar(token, chat_id, "✅ Teste: o vigia de promoções está ligado.")
         return
 
     ativas = [b for b in config["buscas"] if b.get("ativa")]
@@ -175,7 +194,7 @@ def main():
                     continue
                 achados += 1
                 if pronto:
-                    telegram(token, "sendMessage", chat_id=chat_id, text=montar_aviso(busca, preco, canal, msg))
+                    avisar(token, chat_id, montar_aviso(busca, preco, canal, msg))
         print(f"{canal}: {len(mensagens)} mensagem(ns) nova(s), {len(ativas)} busca(s) armada(s), {achados} achado(s).")
         if pronto and mensagens:
             estado[canal] = max(m["id"] for m in mensagens)
