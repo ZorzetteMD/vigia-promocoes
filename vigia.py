@@ -107,7 +107,7 @@ def telegram(token, metodo, **campos):
         url = f"https://api.telegram.org/bot{token}/{metodo}"
         return json.loads(baixar(url, urllib.parse.urlencode(campos).encode()))
     except Exception as erro:  # nunca imprimir a URL: ela contém o token
-        sys.exit(f"Falha no Telegram ({metodo}): {type(erro).__name__}")
+        sys.exit(f"Falha no Telegram ({metodo}): {type(erro).__name__} {getattr(erro, 'code', '')}")
 
 
 def extrair_token(bruto):
