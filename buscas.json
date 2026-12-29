@@ -1,5 +1,5 @@
 {
-  "canais": ["bizudaspromocoes", "tudonapromo"],
+  "canais": ["bizudaspromocoes", "tudonapromo", "guerradealsfit"],
   "buscas": [
     {"nome": "Midea Ecomaster 9000 frio", "ativa": true, "termos": ["midea", "ecomaster"], "btu": 9000, "teto": 1650, "excluir": ["quente"]},
     {"nome": "Midea Ecomaster 12000 frio", "ativa": true, "termos": ["midea", "ecomaster"], "btu": 12000, "teto": 2050, "excluir": ["quente"]}
